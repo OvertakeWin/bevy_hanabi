@@ -831,6 +831,7 @@ impl ParticleSlabStats {
 #[derive(Resource)]
 pub struct EffectCache {
     minimum: crate::ParticleSlabMinimum,
+    adaptive_growth: bool,
     /// Render device the GPU resources (buffers) are allocated from.
     render_device: RenderDevice,
     /// Collection of particle slabs managed by this cache. Some slabs might be
@@ -860,6 +861,7 @@ impl EffectCache {
     pub fn new(device: RenderDevice) -> Self {
         Self {
             minimum: default(),
+            adaptive_growth: false,
             render_device: device,
             particle_slabs: vec![],
             slice_allocations: 0,
@@ -875,6 +877,11 @@ impl EffectCache {
     pub(crate) fn with_minimum(mut self, minimum: crate::ParticleSlabMinimum) -> Self {
         self.minimum = minimum;
         self
+    }
+
+    pub(crate) fn enable_adaptive_growth(&mut self) {
+        self.adaptive_growth = true;
+        self.minimum = crate::ParticleSlabMinimum(1024);
     }
 
     /// Get all the particle slab slots. Unallocated slots are `None`. This can
@@ -925,6 +932,7 @@ impl EffectCache {
         particle_layout: &ParticleLayout,
     ) -> CachedEffect {
         trace!("Inserting new effect into cache: capacity={capacity}");
+        let mut largest = 0;
         let (slab_id, slice) = self
             .particle_slabs
             .iter_mut()
@@ -937,6 +945,7 @@ impl EffectCache {
                 if !slab.is_compatible(&asset, particle_layout) {
                     return None;
                 }
+                largest = largest.max(slab.capacity);
 
                 // Try to allocate a slice into the slab
                 slab
@@ -949,7 +958,12 @@ impl EffectCache {
                 let limits = self.render_device.limits();
                 let stride = particle_layout.min_binding_size().get().max(12);
                 let limit = limits.max_buffer_size.min(limits.max_storage_buffer_binding_size) / stride;
-                let slots = capacity.max(u64::from(self.minimum.0).min(limit) as u32);
+                let minimum = if self.adaptive_growth {
+                    largest.saturating_mul(2).min(65_536).max(self.minimum.0)
+                } else {
+                    self.minimum.0
+                };
+                let slots = capacity.max(u64::from(minimum).min(limit) as u32);
                 let byte_size = slots.checked_mul(particle_layout.min_binding_size().get() as u32).unwrap_or_else(|| panic!(
                     "Effect size overflow: capacity={:?} particle_layout={:?} item_size={}",
                     capacity, particle_layout, particle_layout.min_binding_size().get()

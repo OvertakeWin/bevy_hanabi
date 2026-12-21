@@ -133,6 +133,16 @@ impl Default for ParticleSlabMinimum {
     }
 }
 
+/// Opt into demand-based particle slab sizing before plugin finalization.
+///
+/// The first slab starts at 1,024 slots unless overridden by [`ParticleSlabMinimum`]. Each additional compatible slab
+/// doubles the largest live slab up to 65,536 slots. Larger individual
+/// requests are always honored. Existing buffers never move or resize.
+/// Removing the last instance resets growth for that asset.
+/// Without this resource slabs use a fixed minimum (65,536 by default).
+#[derive(Resource, Default, Clone, Copy, Debug)]
+pub struct AdaptiveParticleSlabs;
+
 impl HanabiPlugin {
     /// Create the `vfx_common.wesl` shader with proper alignment.
     ///
@@ -339,12 +349,13 @@ impl Plugin for HanabiPlugin {
             prefix_sum_shader,
         );
 
-        let minimum = app
-            .world()
-            .get_resource::<ParticleSlabMinimum>()
-            .copied()
-            .unwrap_or_default();
-        let effect_cache = EffectCache::new(render_device.clone()).with_minimum(minimum);
+        let mut effect_cache = EffectCache::new(render_device.clone());
+        if app.world().contains_resource::<AdaptiveParticleSlabs>() {
+            effect_cache.enable_adaptive_growth();
+        }
+        if let Some(minimum) = app.world().get_resource::<ParticleSlabMinimum>() {
+            effect_cache = effect_cache.with_minimum(*minimum);
+        }
         let property_cache = PropertyCache::new(&render_device);
         let event_cache = EventCache::new(render_device);
 
