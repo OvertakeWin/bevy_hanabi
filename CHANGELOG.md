@@ -5,6 +5,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Reduced the per-frame CPU cost of `compile_effects`. `EffectAsset::particle_layout()`
+  is no longer called for every effect each frame, only for those used as a parent, and
+  the maps resolving parents are skipped when none is declared. Advancing the per-effect
+  PRNG seed no longer builds a `StdRng`.
+
 ### Fixed
 
 - Fixed a wgpu validation error exiting the app when a ribbon effect's texture is not loaded yet.
