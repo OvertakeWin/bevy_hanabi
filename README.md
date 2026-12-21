@@ -1,5 +1,32 @@
 # 🎆 Bevy Hanabi
 
+## Overtake fork: `fx/combined`
+
+Upstream base: [`djeedai/bevy_hanabi` at `e5d32795d0c1f70c5730661ddf79cb53d3ce3b6d`](https://github.com/djeedai/bevy_hanabi/commit/e5d32795d0c1f70c5730661ddf79cb53d3ce3b6d) (Hanabi 0.20, Bevy 0.20).
+[Compare base to this branch](https://github.com/OvertakeWin/bevy_hanabi/compare/e5d32795d0c1f70c5730661ddf79cb53d3ce3b6d...fx/combined).
+The table records **what was integrated**, not the latest PR heads or their upstream merge status.
+The individual `fx/*` PR branches are independent; use this branch for the combined behavior.
+
+| Patch, in integration order | Source commit(s) | Integrated at | Purpose |
+| --- | --- | --- | --- |
+| [#594](https://github.com/djeedai/bevy_hanabi/pull/594) | `84f7b8b` | `84f7b8b` | Configurable minimum slab size |
+| [#595](https://github.com/djeedai/bevy_hanabi/pull/595) | `ee266fd` | `6ddbf9b` | On-demand allocation and fragmentation statistics |
+| [#596](https://github.com/djeedai/bevy_hanabi/pull/596) | `5e7e35c` | `eee5b2c` | Adaptive growth; an explicit minimum overrides the initial size |
+| [#597](https://github.com/djeedai/bevy_hanabi/pull/597) | `91a89dc` | `78047e1` | Share identical layouts across independent assets, excluding event-linked effects |
+| [#592](https://github.com/djeedai/bevy_hanabi/pull/592) | `f6ab3ce` (head `f7463ba`) | `490e5a6` | Invalidate render bindings when reallocation frees a slab |
+| [#564](https://github.com/djeedai/bevy_hanabi/pull/564) | `c638de7` | `6b52bfe` | Avoid unnecessary layout work and change per-frame visual seed generation |
+| [#598](https://github.com/djeedai/bevy_hanabi/pull/598) | `af4408c` | `6599de9` | Retire ribbon sort bindings on final slab release, including replacements |
+| [slothyrulez’s cleanup and GPU tests](https://github.com/djeedai/bevy_hanabi/pull/565#issuecomment-7835803849) | `a460fb8`, `0b82fe0` | `dd456a5` | Remove stale opaque and masked items per view before queueing |
+| [#565](https://github.com/djeedai/bevy_hanabi/pull/565) | `a4b8fd5` | `bee3844` | Skip a missing draw batch defensively; does not replace bin cleanup |
+| [#599](https://github.com/djeedai/bevy_hanabi/pull/599) | `437ffb7` | `a5cc839` | Insert missing effect properties and upload pre-existing overrides when an asset loads late; not full hot reload |
+
+### Updating the base
+
+1. Fetch upstream `main` and compare it with the base above. Check each PR for merged, squashed or superseding changes before carrying it forward. Review `git log --first-parent <base>..fx/combined` for integration decisions.
+2. Preserve both the allocator counters and retired-buffer cleanup. Keep the sorted-texture GPU test alongside the five binned-phase tests. The default allocation policy is unchanged; `ParticleSlabMinimum`, `AdaptiveParticleSlabs` and `ShareParticleSlabs` are opt-ins set before plugin finalization.
+3. Run `cargo fmt --all -- --check`, `cargo clippy --lib --all-features -- -D warnings`, `cargo test --lib` and `cargo test --tests` on a GPU-capable machine. Recheck allocation and release with the opt-ins enabled, not just the defaults.
+4. Update the base, comparison URL and table here. Pin consumers to the verified full commit SHA and refresh their lockfiles separately; moving `fx/combined` does not update Pagurus.
+
 [![License: MIT or Apache 2.0](https://img.shields.io/badge/License-MIT%20or%20Apache2-blue.svg)](./LICENSE)
 [![Doc](https://docs.rs/bevy_hanabi/badge.svg)](https://docs.rs/bevy_hanabi)
 [![Crate](https://img.shields.io/crates/v/bevy_hanabi.svg)](https://crates.io/crates/bevy_hanabi)
