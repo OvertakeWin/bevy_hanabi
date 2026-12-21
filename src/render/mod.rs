@@ -3408,6 +3408,7 @@ pub fn allocate_effects(
         )>,
     >,
     mut effect_cache: ResMut<EffectCache>,
+    mut effect_bind_groups: ResMut<EffectBindGroups>,
 ) {
     #[cfg(feature = "trace")]
     let _span = bevy::log::info_span!("allocate_effects").entered();
@@ -3431,7 +3432,13 @@ pub fn allocate_effects(
         // Insert or update the effect into the EffectCache
         if let Some(mut cached_effect) = maybe_cached_effect {
             trace!("Updating EffectCache entry for entity {entity:?}...");
-            let _ = effect_cache.remove(cached_effect.as_ref());
+            // If the slab was freed, also clear its bind groups: the insert
+            // below may reuse its ID for a new slab with new buffers.
+            if let Ok(SlabState::Free) = effect_cache.remove(cached_effect.as_ref()) {
+                effect_bind_groups
+                    .particle_slabs
+                    .remove(&cached_effect.slab_id);
+            }
             *cached_effect = effect_cache.insert(
                 owner,
                 extracted_effect.capacity,
