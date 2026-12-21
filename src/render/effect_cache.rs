@@ -8,7 +8,7 @@ use bevy::{
     asset::Handle,
     ecs::{component::Component, resource::Resource, world::World},
     log::{trace, warn},
-    platform::collections::HashMap,
+    platform::collections::{HashMap, HashSet},
     render::{
         mesh::allocator::MeshBufferSlice,
         render_resource::{
@@ -852,6 +852,8 @@ pub struct EffectCache {
     slice_deallocations: u64,
     slab_allocations: u64,
     slab_deallocations: u64,
+    /// Indirect buffers retired since the last bind group preparation.
+    pub(super) retired_indices: HashSet<BufferId>,
     /// Cache of bind group layouts for the particle@1 bind groups of the
     /// simulation passes (init and update). Since all bindings depend only
     /// on buffers managed by the [`EffectCache`], we also cache the layouts
@@ -879,6 +881,7 @@ impl EffectCache {
             slice_deallocations: 0,
             slab_allocations: 0,
             slab_deallocations: 0,
+            retired_indices: default(),
             particle_bind_group_layout_descs: default(),
             metadata_init_bind_group_layout_desc: [None, None],
             metadata_update_bind_group_layout_descs: default(),
@@ -1041,6 +1044,9 @@ impl EffectCache {
         let state = buffer.free_slice(cached_effect.slice.clone());
         self.slice_deallocations = self.slice_deallocations.saturating_add(1);
         if state == SlabState::Free {
+            // Slab IDs can be reused immediately during effect reallocation.
+            self.retired_indices
+                .insert(buffer.indirect_index_buffer.id());
             *maybe_buffer = None;
             self.slab_deallocations = self.slab_deallocations.saturating_add(1);
         }

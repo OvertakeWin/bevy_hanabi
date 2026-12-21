@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Release cached ribbon sort bind groups when the last slice of a particle slab is freed (#587).
 - Fixed a wgpu validation error exiting the app when a ribbon effect's texture is not loaded yet.
 - Fixed an effect alone in its slab drawing nothing after a change reallocated it, such as
   to its material's textures.
