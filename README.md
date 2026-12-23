@@ -16,7 +16,7 @@ The individual `fx/*` PR branches are independent; use this branch for the combi
 | [#592](https://github.com/djeedai/bevy_hanabi/pull/592) | `f6ab3ce` (head `f7463ba`) | `490e5a6` | Invalidate render bindings when reallocation frees a slab |
 | [#564](https://github.com/djeedai/bevy_hanabi/pull/564) | `c638de7` | `6b52bfe` | Avoid unnecessary layout work and change per-frame visual seed generation |
 | [#598](https://github.com/djeedai/bevy_hanabi/pull/598) | `af4408c` | `6599de9` | Retire ribbon sort bindings on final slab release, including replacements |
-| [slothyrulez’s cleanup and GPU tests](https://github.com/djeedai/bevy_hanabi/pull/565#issuecomment-7835803849) | `a460fb8`, `0b82fe0` | `dd456a5` | Remove stale opaque and masked items per view before queueing |
+| [#600](https://github.com/djeedai/bevy_hanabi/pull/600) (slothyrulez’s pre-PR commits) | `a460fb8`, `0b82fe0` | `dd456a5` | Remove stale opaque and masked items per view before queueing |
 | [#565](https://github.com/djeedai/bevy_hanabi/pull/565) | `a4b8fd5` | `bee3844` | Skip a missing draw batch defensively; does not replace bin cleanup |
 | [#599](https://github.com/djeedai/bevy_hanabi/pull/599) | `437ffb7` | `a5cc839` | Insert missing effect properties and upload pre-existing overrides when an asset loads late; not full hot reload |
 
